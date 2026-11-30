@@ -22,7 +22,7 @@ static void key_callback(GLFWwindow *window, int key, int scancode, int action, 
 
 // Camera
 static glm::vec3 eye_center(0.0f, 100.0f, 400.0f);
-static glm::vec3 lookat(0.0f, 0.0f, 0.0f);
+static glm::vec3 lookat(0.0f, 0.0f, 1.0f);
 static glm::vec3 up(0.0f, 1.0f, 0.0f);
 static float FoV = 45.0f;
 static float zNear = 100.0f;
@@ -196,4 +196,14 @@ static void key_callback(
     {
         glfwSetWindowShouldClose(window, GL_TRUE);
     }
+
+	if (key == GLFW_KEY_W && action == GLFW_PRESS)
+	{
+		eye_center.z -= 10;
+	}
+
+	if (key == GLFW_KEY_S && action == GLFW_PRESS)
+	{
+		eye_center.z += 10;
+	}
 }
