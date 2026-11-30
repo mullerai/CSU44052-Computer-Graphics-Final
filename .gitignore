@@ -1,0 +1,11 @@
+build/
+cmake-build-*/
+
+.vscode/
+*.mp4
+
+external/glfw-3.1.2/docs/
+external/glfw-3.1.2/examples/
+external/glfw-3.1.2/tests/
+external/glm-0.9.7.1/doc/
+external/glm-0.9.7.1/test/
