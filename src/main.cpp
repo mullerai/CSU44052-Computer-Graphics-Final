@@ -14,6 +14,7 @@
 
 #include "headers/bot.h"
 #include "headers/camera.h"
+#include "headers/model.h"
 
 static GLFWwindow *window;
 static int windowWidth = 1024;
@@ -102,6 +103,27 @@ int main(void)
     float fTime = 0.0f;
     unsigned long frames = 0;
 
+    Model dolmen;
+
+    dolmen.initialize(
+        "../src/model/dolmen/dolmen.gltf",
+        "../src/shader/model.vert",
+        "../src/shader/model.frag"
+    );
+
+    glm::mat4 modelMatrix = glm::mat4(1.0f);
+
+    modelMatrix = glm::rotate(
+        modelMatrix,
+        glm::radians(-90.0f),
+        glm::vec3(1.0f, 0.0f, 0.0f)
+    );
+
+    modelMatrix = glm::translate(
+        modelMatrix,
+        glm::vec3(0.0f, 0.0f, -10.0f)
+    );
+
     // Main loop
     while (!glfwWindowShouldClose(window))
     {
@@ -162,6 +184,12 @@ int main(void)
         glm::mat4 vp = projectionMatrix * viewMatrix;
 
         bot.render(vp);
+        dolmen.render(
+            vp,
+            modelMatrix,
+            lightPosition,
+            lightIntensity
+        );
 
         // FPS tracking
         frames++;
