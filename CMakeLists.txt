@@ -26,6 +26,7 @@ add_executable(main
     src/bot.cpp
     src/tinygltf.cpp
     src/render/shader.cpp
+    src/camera.cpp
 )
 
 target_link_libraries(main
