@@ -15,6 +15,7 @@
 #include "headers/bot.h"
 #include "headers/camera.h"
 #include "headers/model.h"
+#include "headers/cube.h"
 
 static GLFWwindow *window;
 static int windowWidth = 1024;
@@ -105,6 +106,10 @@ int main(void)
 
     Model dolmen;
 
+    Cube cube;
+
+    cube.initialize(glm::vec3(100.0f, 100.0f, 100.0f), glm::vec3(50.0f, 50.0f, 50.0f), "../src/textures/thatch.jpeg");
+
     dolmen.initialize(
         "../src/model/dolmen/dolmen.gltf",
         "../src/shader/model.vert",
@@ -190,6 +195,7 @@ int main(void)
             lightPosition,
             lightIntensity
         );
+        cube.render(vp);
 
         // FPS tracking
         frames++;

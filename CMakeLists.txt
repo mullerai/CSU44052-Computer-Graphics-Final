@@ -17,6 +17,7 @@ include_directories(
     external/glm-0.9.7.1/
     external/glad-opengl-3.3/include/
     external/tinygltf-2.9.3/
+    external/
     src/
 )
 
@@ -27,6 +28,7 @@ add_executable(main
     src/tinygltf.cpp
     src/render/shader.cpp
     src/camera.cpp
+    src/cube.cpp
 )
 
 target_link_libraries(main
