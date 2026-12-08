@@ -29,6 +29,7 @@ add_executable(main
     src/render/shader.cpp
     src/camera.cpp
     src/cube.cpp
+    src/pyramid.cpp
 )
 
 target_link_libraries(main

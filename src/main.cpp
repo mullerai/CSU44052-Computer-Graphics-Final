@@ -16,6 +16,7 @@
 #include "headers/camera.h"
 #include "headers/model.h"
 #include "headers/cube.h"
+#include "headers/pyramid.h"
 
 static GLFWwindow *window;
 static int windowWidth = 1024;
@@ -105,9 +106,10 @@ int main(void)
     unsigned long frames = 0;
 
     Model dolmen;
-
     Cube cube;
+    Pyramid pyramid;
 
+    pyramid.initialize(glm::vec3(100.0f, 100.0f, 500.0f), glm::vec3(50.0f, 50.0f, 50.0f), "../src/textures/thatch.jpeg");
     cube.initialize(glm::vec3(100.0f, 100.0f, 100.0f), glm::vec3(50.0f, 50.0f, 50.0f), "../src/textures/thatch.jpeg");
 
     dolmen.initialize(
@@ -196,6 +198,7 @@ int main(void)
             lightIntensity
         );
         cube.render(vp);
+        pyramid.render(vp);
 
         // FPS tracking
         frames++;
