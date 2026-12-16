@@ -38,6 +38,26 @@ glm::vec3 lightPosition(-275.0f, 500.0f, 800.0f);
 static bool playAnimation = true;
 static float playbackSpeed = 2.0f;
 
+int year = 0;
+
+const int ERA_COUNT = 6;
+
+const std::string eras[ERA_COUNT] = {
+    "Neolithic",
+    "Iron Age",
+    "Medieval",
+    "Renaissance",
+    "Modern",
+    "Future"
+};
+
+int calculateYear(glm::vec3 position) {
+    int calculatedYear =  (int) (position.z / 1500);
+    if (calculatedYear < 0) return 0;
+    if (calculatedYear >= ERA_COUNT) return ERA_COUNT-1;
+    return calculatedYear;
+}
+
 int main(void)
 {
     // Initialise GLFW
@@ -194,6 +214,8 @@ int main(void)
 
         glm::mat4 vp = projectionMatrix * viewMatrix;
 
+        year = calculateYear(camera.getPosition());
+
         skybox.updatePosition(camera.getPosition());
         skybox.render(vp);
 
@@ -223,7 +245,10 @@ int main(void)
             stream << std::fixed
                    << std::setprecision(2)
                    << "Lab 4 | Frames per second (FPS): "
-                   << fps;
+                   << fps
+                   << " | Era: "
+                   << eras[year];
+
 
             glfwSetWindowTitle(window, stream.str().c_str());
         }
