@@ -30,6 +30,7 @@ add_executable(main
     src/camera.cpp
     src/cube.cpp
     src/pyramid.cpp
+    src/skybox.cpp
 )
 
 target_link_libraries(main

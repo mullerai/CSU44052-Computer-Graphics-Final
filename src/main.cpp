@@ -17,6 +17,7 @@
 #include "headers/model.h"
 #include "headers/cube.h"
 #include "headers/pyramid.h"
+#include "headers/skybox.h"
 
 static GLFWwindow *window;
 static int windowWidth = 1024;
@@ -27,7 +28,7 @@ Camera camera;
 
 static float FoV = 45.0f;
 static float zNear = 100.0f;
-static float zFar = 1500.0f;
+static float zFar = 1800.0f;
 
 // Lighting
 glm::vec3 lightIntensity(5e6f, 5e6f, 5e6f);
@@ -131,6 +132,9 @@ int main(void)
         glm::vec3(0.0f, 0.0f, -10.0f)
     );
 
+    SkyBox skybox;
+    skybox.initialize(camera.getPosition(), glm::vec3(800, 800, 800));
+
     // Main loop
     while (!glfwWindowShouldClose(window))
     {
@@ -189,6 +193,9 @@ int main(void)
         viewMatrix = camera.getViewMatrix();
 
         glm::mat4 vp = projectionMatrix * viewMatrix;
+
+        skybox.updatePosition(camera.getPosition());
+        skybox.render(vp);
 
         bot.render(vp);
         dolmen.render(
