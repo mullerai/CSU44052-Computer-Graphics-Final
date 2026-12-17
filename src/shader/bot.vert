@@ -12,7 +12,7 @@ out vec3 worldPosition;
 out vec3 worldNormal;
 
 uniform mat4 MVP;
-uniform mat4 jointMatrices[25];
+uniform mat4 jointMatrices[64];
 
 void main() {
     // Transform vertex
