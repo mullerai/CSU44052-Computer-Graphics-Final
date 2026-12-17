@@ -14,6 +14,10 @@
 
 #include "headers/bot.h"
 #include "headers/camera.h"
+#include "headers/model.h"
+#include "headers/cube.h"
+#include "headers/pyramid.h"
+#include "headers/skybox.h"
 
 static GLFWwindow *window;
 static int windowWidth = 1024;
@@ -24,7 +28,7 @@ Camera camera;
 
 static float FoV = 45.0f;
 static float zNear = 100.0f;
-static float zFar = 1500.0f;
+static float zFar = 1800.0f;
 
 // Lighting
 glm::vec3 lightIntensity(5e6f, 5e6f, 5e6f);
@@ -33,6 +37,26 @@ glm::vec3 lightPosition(-275.0f, 500.0f, 800.0f);
 // Animation
 static bool playAnimation = true;
 static float playbackSpeed = 2.0f;
+
+int year = 0;
+
+const int ERA_COUNT = 6;
+
+const std::string eras[ERA_COUNT] = {
+    "Neolithic",
+    "Iron Age",
+    "Medieval",
+    "Renaissance",
+    "Modern",
+    "Future"
+};
+
+int calculateYear(glm::vec3 position) {
+    int calculatedYear =  (int) (position.z / 1500);
+    if (calculatedYear < 0) return 0;
+    if (calculatedYear >= ERA_COUNT) return ERA_COUNT-1;
+    return calculatedYear;
+}
 
 int main(void)
 {
@@ -102,6 +126,35 @@ int main(void)
     float fTime = 0.0f;
     unsigned long frames = 0;
 
+    Model dolmen;
+    Cube cube;
+    Pyramid pyramid;
+
+    pyramid.initialize(glm::vec3(100.0f, 100.0f, 500.0f), glm::vec3(50.0f, 50.0f, 50.0f), "../src/textures/thatch.jpeg");
+    cube.initialize(glm::vec3(100.0f, 100.0f, 100.0f), glm::vec3(50.0f, 50.0f, 50.0f), "../src/textures/thatch.jpeg");
+
+    dolmen.initialize(
+        "../src/model/dolmen/dolmen.gltf",
+        "../src/shader/model.vert",
+        "../src/shader/model.frag"
+    );
+
+    glm::mat4 modelMatrix = glm::mat4(1.0f);
+
+    modelMatrix = glm::rotate(
+        modelMatrix,
+        glm::radians(-90.0f),
+        glm::vec3(1.0f, 0.0f, 0.0f)
+    );
+
+    modelMatrix = glm::translate(
+        modelMatrix,
+        glm::vec3(0.0f, 0.0f, -10.0f)
+    );
+
+    SkyBox skybox;
+    skybox.initialize(camera.getPosition(), glm::vec3(800, 800, 800));
+
     // Main loop
     while (!glfwWindowShouldClose(window))
     {
@@ -161,7 +214,20 @@ int main(void)
 
         glm::mat4 vp = projectionMatrix * viewMatrix;
 
+        year = calculateYear(camera.getPosition());
+
+        skybox.updatePosition(camera.getPosition());
+        skybox.render(vp);
+
         bot.render(vp);
+        dolmen.render(
+            vp,
+            modelMatrix,
+            lightPosition,
+            lightIntensity
+        );
+        cube.render(vp);
+        pyramid.render(vp);
 
         // FPS tracking
         frames++;
@@ -179,7 +245,10 @@ int main(void)
             stream << std::fixed
                    << std::setprecision(2)
                    << "Lab 4 | Frames per second (FPS): "
-                   << fps;
+                   << fps
+                   << " | Era: "
+                   << eras[year];
+
 
             glfwSetWindowTitle(window, stream.str().c_str());
         }
