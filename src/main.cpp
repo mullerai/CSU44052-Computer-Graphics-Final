@@ -126,6 +126,7 @@ int main(void)
     float fTime = 0.0f;
     unsigned long frames = 0;
 
+    Model ringfort;
     Model dolmen;
     Cube cube;
     Pyramid pyramid;
@@ -135,6 +136,12 @@ int main(void)
 
     dolmen.initialize(
         "../src/model/dolmen/dolmen.gltf",
+        "../src/shader/model.vert",
+        "../src/shader/model.frag"
+    );
+
+    ringfort.initialize(
+        "../src/model/ringfort/ringfort.gltf",
         "../src/shader/model.vert",
         "../src/shader/model.frag"
     );
@@ -151,6 +158,24 @@ int main(void)
         modelMatrix,
         glm::vec3(0.0f, 0.0f, -10.0f)
     );
+
+    glm::mat4 ringfortMatrix = glm::mat4(1.0f);
+
+    ringfortMatrix = glm::rotate(
+        ringfortMatrix,
+        glm::radians(-90.0f),
+        glm::vec3(1.0f, 0.0f, 0.0f)
+    );
+
+    ringfortMatrix = glm::translate(
+        ringfortMatrix,
+        glm::vec3(0.0f, 0.0f, -30.0f)
+    );
+    ringfortMatrix = glm::scale(
+        ringfortMatrix,
+        glm::vec3(5.0f, 5.0f, 5.0f)
+    );
+    
 
     SkyBox skybox;
     skybox.initialize(camera.getPosition(), glm::vec3(800, 800, 800));
@@ -219,15 +244,23 @@ int main(void)
         skybox.updatePosition(camera.getPosition());
         skybox.render(vp);
 
-        bot.render(vp);
-        dolmen.render(
+        glm::mat4 horseModel = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, 0.0f))
+                     * glm::scale(glm::mat4(1.0f), glm::vec3(100.0f)); 
+        bot.render(vp, horseModel);
+        /*dolmen.render(
             vp,
             modelMatrix,
             lightPosition,
             lightIntensity
         );
+        ringfort.render(
+            vp,
+            ringfortMatrix,
+            lightPosition,
+            lightIntensity
+        );
         cube.render(vp);
-        pyramid.render(vp);
+        pyramid.render(vp);*/
 
         // FPS tracking
         frames++;

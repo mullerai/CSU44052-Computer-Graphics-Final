@@ -326,7 +326,7 @@ bool MyBot::loadModel(tinygltf::Model &model, const char *filename){
 
 void MyBot::initialize(){
     // Modify your path if needed
-    if (!loadModel(model, "../src/model/bot/bot.gltf")) {
+    if (!loadModel(model, "../src/model/horse_test2/horse.gltf")) {
         return;
     }
 
@@ -346,10 +346,16 @@ void MyBot::initialize(){
         std::cerr << "Failed to load shaders." << std::endl;
     }
 
+    std::cout << "primitives: " << primitiveObjects.size()
+          << " skins: " << skinObjects.size()
+          << " defaultScene: " << model.defaultScene
+          << " programID: " << programID << std::endl;
+
     // Get a handle for GLSL variables
     mvpMatrixID = glGetUniformLocation(programID, "MVP");
     lightPositionID = glGetUniformLocation(programID, "lightPosition");
     lightIntensityID = glGetUniformLocation(programID, "lightIntensity");
+    
 }
 
 void MyBot::bindMesh(std::vector<MyBot::PrimitiveObject> &primitiveObjects,
@@ -456,18 +462,18 @@ std::vector<MyBot::PrimitiveObject> MyBot::bindModel(tinygltf::Model &model){
 
 void MyBot::drawMesh(const std::vector<MyBot::PrimitiveObject> &primitiveObjects,
             tinygltf::Model &model, tinygltf::Mesh &mesh){
-    
-    for (size_t i = 0; i < mesh.primitives.size(); ++i) 
-    {
-        GLuint vao = primitiveObjects[i].vao;
-        std::map<int, GLuint> vbos = primitiveObjects[i].vbos;
 
-        glBindVertexArray(vao);
+    for (size_t i = 0; i < mesh.primitives.size(); ++i)
+    {
+        if (primitiveCursor >= primitiveObjects.size()) return;
+        const PrimitiveObject& obj = primitiveObjects[primitiveCursor++];   // CHANGED
+
+        glBindVertexArray(obj.vao);
 
         tinygltf::Primitive primitive = mesh.primitives[i];
         tinygltf::Accessor indexAccessor = model.accessors[primitive.indices];
 
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, vbos.at(indexAccessor.bufferView));
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, obj.vbos.at(indexAccessor.bufferView));
 
         glDrawElements(primitive.mode, indexAccessor.count,
                     indexAccessor.componentType,
@@ -490,18 +496,18 @@ void MyBot::drawModelNodes(const std::vector<MyBot::PrimitiveObject>& primitiveO
 
 void MyBot::drawModel(const std::vector<MyBot::PrimitiveObject>& primitiveObjects,
             tinygltf::Model &model){
-    // Draw all nodes
+    primitiveCursor = 0;
     const tinygltf::Scene &scene = model.scenes[model.defaultScene];
     for (size_t i = 0; i < scene.nodes.size(); ++i) {
         drawModelNodes(primitiveObjects, model, model.nodes[scene.nodes[i]]);
     }
 }
 
-void MyBot::render(glm::mat4 cameraMatrix){
+void MyBot::render(glm::mat4 cameraMatrix, glm::mat4& modelMatrix){
     glUseProgram(programID);
     
     // Set camera
-    glm::mat4 mvp = cameraMatrix;
+    glm::mat4 mvp = cameraMatrix * modelMatrix;
     glUniformMatrix4fv(mvpMatrixID, 1, GL_FALSE, &mvp[0][0]);
 
     // -----------------------------------------------------------------
