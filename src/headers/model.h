@@ -21,6 +21,9 @@ public:
     struct PrimitiveObject {
         GLuint vao = 0;
         std::map<int, GLuint> vbos;
+
+        GLuint textureID = 0;
+        glm::vec4 baseColor = glm::vec4(1.0f);
     };
 
     tinygltf::Model gltfModel;
@@ -31,11 +34,14 @@ public:
     GLuint modelMatrixID = 0;
     GLuint lightPositionID = 0;
     GLuint lightIntensityID = 0;
-    GLuint textureID = 0;
+
+    std::map<int, GLuint> imageCache;
+    GLuint whiteTexture = 0;
 
     GLint depthMapID = -1;
     GLint depthPassID = -1;
     GLint lightSpaceMatrixID = -1;
+    GLint baseColorID = -1;
 
     bool loadModel(tinygltf::Model& model, const char* filename) {
         tinygltf::TinyGLTF loader;
@@ -94,8 +100,73 @@ public:
         lightSpaceMatrixID = glGetUniformLocation(programID, "lightSpaceMatrix");
         depthMapID = glGetUniformLocation(programID, "depthMap");
         depthPassID = glGetUniformLocation(programID, "depthPass");
+        baseColorID = glGetUniformLocation(programID, "baseColor");   // NEW
 
         return true;
+    }
+
+    GLuint getWhiteTexture() {
+        if (whiteTexture == 0) {
+            unsigned char white[4] = {255, 255, 255, 255};
+            glGenTextures(1, &whiteTexture);
+            glBindTexture(GL_TEXTURE_2D, whiteTexture);
+            glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1, 1, 0,
+                         GL_RGBA, GL_UNSIGNED_BYTE, white);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        }
+        return whiteTexture;
+    }
+
+    GLuint loadGLTexture(int textureIndex) {
+        if (textureIndex < 0 ||
+            textureIndex >= static_cast<int>(gltfModel.textures.size()))
+            return getWhiteTexture();
+
+        const tinygltf::Texture& texture = gltfModel.textures[textureIndex];
+        if (texture.source < 0 ||
+            texture.source >= static_cast<int>(gltfModel.images.size()))
+            return getWhiteTexture();
+
+        auto it = imageCache.find(texture.source);
+        if (it != imageCache.end()) return it->second;
+
+        const tinygltf::Image& image = gltfModel.images[texture.source];
+        if (image.image.empty() || image.width <= 0 || image.height <= 0)
+            return getWhiteTexture();
+
+        GLenum format = GL_RGBA;
+        if (image.component == 1) format = GL_RED;
+        else if (image.component == 2) format = GL_RG;
+        else if (image.component == 3) format = GL_RGB;
+
+        GLenum type = (image.bits == 16)
+            ? GL_UNSIGNED_SHORT : GL_UNSIGNED_BYTE;
+
+        GLint wrapS = GL_REPEAT, wrapT = GL_REPEAT;
+        if (texture.sampler >= 0 &&
+            texture.sampler < static_cast<int>(gltfModel.samplers.size())) {
+            const tinygltf::Sampler& s = gltfModel.samplers[texture.sampler];
+            if (s.wrapS > 0) wrapS = s.wrapS;
+            if (s.wrapT > 0) wrapT = s.wrapT;
+        }
+
+        GLuint tex = 0;
+        glGenTextures(1, &tex);
+        glBindTexture(GL_TEXTURE_2D, tex);
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrapS);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrapT);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexImage2D(GL_TEXTURE_2D, 0, format,
+                     image.width, image.height, 0,
+                     format, type, image.image.data());
+        glGenerateMipmap(GL_TEXTURE_2D);
+
+        imageCache[texture.source] = tex;
+        return tex;
     }
 
     void bindModelNodes(const tinygltf::Node& node) {
@@ -169,34 +240,23 @@ public:
                 );
             }
 
-            // This simple lab-style loader uses the first glTF texture.
-            // More advanced models may need material-specific textures.
-            if (gltfModel.textures.size() > 0) {
-                const tinygltf::Texture& texture = gltfModel.textures[1];
-                if (texture.source >= 0 &&
-                    texture.source < static_cast<int>(gltfModel.images.size())) {
-                    const tinygltf::Image& image = gltfModel.images[texture.source];
+            object.textureID = getWhiteTexture();
+            object.baseColor = glm::vec4(1.0f);
 
-                    if (textureID == 0) {
-                        GLenum format = GL_RGBA;
-                        if (image.component == 1) format = GL_RED;
-                        else if (image.component == 2) format = GL_RG;
-                        else if (image.component == 3) format = GL_RGB;
+            if (primitive.material >= 0 &&
+                primitive.material < static_cast<int>(gltfModel.materials.size())) {
+                const tinygltf::Material& mat = gltfModel.materials[primitive.material];
+                const tinygltf::PbrMetallicRoughness& pbr = mat.pbrMetallicRoughness;
 
-                        GLenum type = (image.bits == 16)
-                            ? GL_UNSIGNED_SHORT : GL_UNSIGNED_BYTE;
-
-                        glGenTextures(1, &textureID);
-                        glBindTexture(GL_TEXTURE_2D, textureID);
-                        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-                        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-                        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-                        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-                        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-                        glTexImage2D(GL_TEXTURE_2D, 0, format,
-                                     image.width, image.height, 0,
-                                     format, type, image.image.data());
-                    }
+                if (pbr.baseColorFactor.size() == 4) {
+                    object.baseColor = glm::vec4(
+                        static_cast<float>(pbr.baseColorFactor[0]),
+                        static_cast<float>(pbr.baseColorFactor[1]),
+                        static_cast<float>(pbr.baseColorFactor[2]),
+                        static_cast<float>(pbr.baseColorFactor[3]));
+                }
+                if (pbr.baseColorTexture.index >= 0) {
+                    object.textureID = loadGLTexture(pbr.baseColorTexture.index);
                 }
             }
 
@@ -212,6 +272,12 @@ public:
                 if (primitiveIndex >= primitiveObjects.size()) return;
 
                 const PrimitiveObject& object = primitiveObjects[primitiveIndex++];
+
+                glActiveTexture(GL_TEXTURE0);
+                glBindTexture(GL_TEXTURE_2D, object.textureID);
+                if (baseColorID >= 0)
+                    glUniform4fv(baseColorID, 1, &object.baseColor[0]);
+
                 glBindVertexArray(object.vao);
 
                 if (primitive.indices >= 0) {
@@ -244,9 +310,7 @@ public:
 
         glUseProgram(programID);
 
-        // Bind model texture
         glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, textureID);
 
         // Set texture sampler
         GLint diffuseTextureID =
@@ -309,9 +373,15 @@ public:
         }
         primitiveObjects.clear();
 
-        if (textureID) {
-            glDeleteTextures(1, &textureID);
-            textureID = 0;
+        for (const auto& entry : imageCache) {
+            const GLuint tex = entry.second;
+            glDeleteTextures(1, &tex);
+        }
+        imageCache.clear();
+
+        if (whiteTexture) {
+            glDeleteTextures(1, &whiteTexture);
+            whiteTexture = 0;
         }
         if (programID) {
             glDeleteProgram(programID);

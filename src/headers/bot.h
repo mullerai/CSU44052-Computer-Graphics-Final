@@ -22,6 +22,8 @@ struct MyBot {
 	GLuint lightIntensityID;
 	GLuint programID;
 
+	size_t primitiveCursor = 0;
+
 	tinygltf::Model model;
 
 	// Each VAO corresponds to each mesh primitive in the GLTF model
@@ -80,7 +82,7 @@ struct MyBot {
 
 	bool loadModel(tinygltf::Model &model, const char *filename);
 
-	void initialize();
+	void initialize(const char* filepath);
 
 	void bindMesh(std::vector<PrimitiveObject> &primitiveObjects, tinygltf::Model &model, tinygltf::Mesh &mesh);
 
@@ -93,7 +95,7 @@ struct MyBot {
 	void drawModelNodes(const std::vector<PrimitiveObject>& primitiveObjects, tinygltf::Model &model, tinygltf::Node &node);
 	void drawModel(const std::vector<PrimitiveObject>& primitiveObjects, tinygltf::Model &model);
 
-	void render(glm::mat4 cameraMatrix);
+	void render(glm::mat4 cameraMatrix, glm::mat4& modelMatrix);
 
 	void cleanup();
 }; 
