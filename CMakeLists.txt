@@ -31,6 +31,7 @@ add_executable(main
     src/cube.cpp
     src/pyramid.cpp
     src/skybox.cpp
+    src/chunkmanager.cpp
 )
 
 target_link_libraries(main

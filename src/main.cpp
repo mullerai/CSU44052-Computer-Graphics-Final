@@ -18,6 +18,7 @@
 #include "headers/cube.h"
 #include "headers/pyramid.h"
 #include "headers/skybox.h"
+#include "headers/chunkmanager.h"
 
 static GLFWwindow *window;
 static int windowWidth = 1024;
@@ -178,6 +179,7 @@ int main(void)
     SkyBox skybox;
     skybox.initialize(camera.getPosition(), glm::vec3(800, 800, 800));
 
+    ChunkManager chunkManager;
     // Main loop
     while (!glfwWindowShouldClose(window))
     {
@@ -283,6 +285,9 @@ int main(void)
 
             glfwSetWindowTitle(window, stream.str().c_str());
         }
+
+        Chunk cameraChunk = chunkManager.getCameraChunk(camera.getPosition());
+        chunkManager.printChunk(cameraChunk);
 
         // Swap buffers and process events
         glfwSwapBuffers(window);
