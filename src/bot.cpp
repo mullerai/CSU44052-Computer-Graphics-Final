@@ -324,9 +324,9 @@ bool MyBot::loadModel(tinygltf::Model &model, const char *filename){
     return res;
 }
 
-void MyBot::initialize(){
+void MyBot::initialize(const char* filepath){
     // Modify your path if needed
-    if (!loadModel(model, "../src/model/horse_test2/horse.gltf")) {
+    if (!loadModel(model, filepath)) {
         return;
     }
 

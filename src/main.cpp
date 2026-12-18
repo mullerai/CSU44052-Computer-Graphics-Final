@@ -107,7 +107,7 @@ int main(void)
 
     // Initialise character
     MyBot bot;
-    bot.initialize();
+    bot.initialize("../src/model/horse/horse.gltf");
 
     // Camera and projection setup
     glm::mat4 viewMatrix, projectionMatrix;

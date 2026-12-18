@@ -82,7 +82,7 @@ struct MyBot {
 
 	bool loadModel(tinygltf::Model &model, const char *filename);
 
-	void initialize();
+	void initialize(const char* filepath);
 
 	void bindMesh(std::vector<PrimitiveObject> &primitiveObjects, tinygltf::Model &model, tinygltf::Mesh &mesh);
 
