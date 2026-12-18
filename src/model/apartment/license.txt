@@ -1,0 +1,11 @@
+Model Information:
+* title:	Russian Building 4k texture low-poly game model
+* source:	https://sketchfab.com/3d-models/russian-building-4k-texture-low-poly-game-model-ee463020e42a4f6eb66b7090defb8e7b
+* author:	BlackMonolith (https://sketchfab.com/evseevdaniil0011)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Russian Building 4k texture low-poly game model" (https://sketchfab.com/3d-models/russian-building-4k-texture-low-poly-game-model-ee463020e42a4f6eb66b7090defb8e7b) by BlackMonolith (https://sketchfab.com/evseevdaniil0011) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

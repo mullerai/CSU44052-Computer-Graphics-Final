@@ -1,0 +1,11 @@
+Model Information:
+* title:	Ruined Round Tower
+* source:	https://sketchfab.com/3d-models/ruined-round-tower-debaa8213bd544afaa52432cede8bbce
+* author:	Orpind (https://sketchfab.com/leondp)
+
+Model License:
+* license type:	CC-BY-NC-ND-4.0 (http://creativecommons.org/licenses/by-nc-nd/4.0/)
+* requirements:	Author must be credited. No commercial use. Modified versions can not be distributed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Ruined Round Tower" (https://sketchfab.com/3d-models/ruined-round-tower-debaa8213bd544afaa52432cede8bbce) by Orpind (https://sketchfab.com/leondp) licensed under CC-BY-NC-ND-4.0 (http://creativecommons.org/licenses/by-nc-nd/4.0/)

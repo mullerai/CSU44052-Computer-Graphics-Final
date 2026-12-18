@@ -40,15 +40,13 @@ static float playbackSpeed = 2.0f;
 
 int year = 0;
 
-const int ERA_COUNT = 6;
+const int ERA_COUNT = 4;
 
 const std::string eras[ERA_COUNT] = {
     "Neolithic",
     "Iron Age",
     "Medieval",
-    "Renaissance",
-    "Modern",
-    "Future"
+    "Modern"
 };
 
 int calculateYear(glm::vec3 position) {
@@ -141,7 +139,7 @@ int main(void)
     );
 
     ringfort.initialize(
-        "../src/model/ringfort/ringfort.gltf",
+        "../src/model/house/scene.gltf",
         "../src/shader/model.vert",
         "../src/shader/model.frag"
     );
@@ -173,7 +171,7 @@ int main(void)
     );
     ringfortMatrix = glm::scale(
         ringfortMatrix,
-        glm::vec3(5.0f, 5.0f, 5.0f)
+        glm::vec3(0.05f, 0.05f, 0.05f)
     );
     
 
@@ -252,14 +250,14 @@ int main(void)
             modelMatrix,
             lightPosition,
             lightIntensity
-        );
+        );*/
         ringfort.render(
             vp,
             ringfortMatrix,
             lightPosition,
             lightIntensity
         );
-        cube.render(vp);
+        /*cube.render(vp);
         pyramid.render(vp);*/
 
         // FPS tracking
