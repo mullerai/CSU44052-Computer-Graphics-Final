@@ -29,7 +29,7 @@ Camera camera;
 
 static float FoV = 45.0f;
 static float zNear = 100.0f;
-static float zFar = 1800.0f;
+static float zFar = 10000.0f;
 
 // Lighting
 glm::vec3 lightIntensity(5e6f, 5e6f, 5e6f);
@@ -41,20 +41,71 @@ static float playbackSpeed = 2.0f;
 
 int year = 0;
 
-const int ERA_COUNT = 4;
+const int ERA_COUNT = 3;
 
 const std::string eras[ERA_COUNT] = {
-    "Neolithic",
     "Iron Age",
     "Medieval",
     "Modern"
 };
 
 int calculateYear(glm::vec3 position) {
-    int calculatedYear =  (int) (position.z / 1500);
+    int calculatedYear =  (int) (position.z / 1600);
     if (calculatedYear < 0) return 0;
     if (calculatedYear >= ERA_COUNT) return ERA_COUNT-1;
     return calculatedYear;
+}
+
+Model apartment;
+Model church;
+Model dolmen;
+Model house;
+Model ringfort;
+Model roundhouse;
+Model roundtower;
+Model grass;
+
+void loadAssets() {
+    grass.initialize(
+        "../src/mode/grass/scene.gltf",
+        "../src/shader/model.vert",
+        "../src/shader/model.frag"
+    );
+    apartment.initialize(
+        "../src/model/apartment/scene.gltf",
+        "../src/shader/model.vert",
+        "../src/shader/model.frag"
+    );
+    church.initialize(
+        "../src/model/church2/church.gltf",
+        "../src/shader/model.vert",
+        "../src/shader/model.frag"
+    );
+    dolmen.initialize(
+        "../src/model/dolmen/dolmen.gltf",
+        "../src/shader/model.vert",
+        "../src/shader/model.frag"
+    );
+    house.initialize(
+        "../src/model/house/scene.gltf",
+        "../src/shader/model.vert",
+        "../src/shader/model.frag"
+    );
+    ringfort.initialize(
+        "../src/model/ringfort/ringfort.gltf",
+        "../src/shader/model.vert",
+        "../src/shader/model.frag"
+    );
+    roundtower.initialize(
+        "../src/model/roundtower/scene.gltf",
+        "../src/shader/model.vert",
+        "../src/shader/model.frag"
+    );
+    roundhouse.initialize(
+        "../src/model/roundhouse/scene.gltf",
+        "../src/shader/model.vert",
+        "../src/shader/model.frag"
+    );
 }
 
 int main(void)
@@ -180,6 +231,8 @@ int main(void)
     skybox.initialize(camera.getPosition(), glm::vec3(800, 800, 800));
 
     ChunkManager chunkManager;
+
+    loadAssets();
     // Main loop
     while (!glfwWindowShouldClose(window))
     {
@@ -239,6 +292,23 @@ int main(void)
 
         glm::mat4 vp = projectionMatrix * viewMatrix;
 
+        glm::mat4 grassMatrix = glm::mat4(1.0f);
+        grassMatrix = glm::rotate(
+            grassMatrix,
+            glm::radians(-90.0f),
+            glm::vec3(1.0f, 0.0f, 0.0f)
+        );
+        grassMatrix = glm::translate(
+            grassMatrix,
+            glm::vec3(camera.getPosition().x,camera.getPosition().y-200, camera.getPosition().z )
+        );
+        grassMatrix = glm::scale(
+            grassMatrix,
+            glm::vec3(1.0f, 1.0f, 1.0f)
+        );
+        
+        grass.render(vp, grassMatrix, lightPosition, lightIntensity);
+
         year = calculateYear(camera.getPosition());
 
         skybox.updatePosition(camera.getPosition());
@@ -280,15 +350,22 @@ int main(void)
                    << "Lab 4 | Frames per second (FPS): "
                    << fps
                    << " | Era: "
-                   << eras[year];
-
+                   << eras[year]
+                   << " | Position: "
+                   << camera.getPosition().x << " "
+                   << camera.getPosition().y << " "
+                   << camera.getPosition().z << " ";
 
             glfwSetWindowTitle(window, stream.str().c_str());
         }
 
         Chunk cameraChunk = chunkManager.getCameraChunk(camera.getPosition());
-        chunkManager.printChunk(cameraChunk);
-
+        std::vector<Chunk> nearbyCamera = chunkManager.getChunksNearCamera(camera.getPosition());
+        for (auto i : nearbyCamera) {
+            if (i.x != 0) {
+                chunkManager.renderChunk(i, vp);
+            }
+        }
         // Swap buffers and process events
         glfwSwapBuffers(window);
         glfwPollEvents();
