@@ -33,7 +33,7 @@ static float zFar = 10000.0f;
 
 // Lighting
 glm::vec3 lightIntensity(5e6f, 5e6f, 5e6f);
-glm::vec3 lightPosition(-275.0f, 500.0f, 800.0f);
+glm::vec3 lightPosition(-275.0f, 1000.0f, 800.0f);
 
 // Animation
 static bool playAnimation = true;
@@ -67,7 +67,7 @@ Model grass;
 
 void loadAssets() {
     grass.initialize(
-        "../src/mode/grass/scene.gltf",
+        "../src/model/grass/scene.gltf",
         "../src/shader/model.vert",
         "../src/shader/model.frag"
     );
@@ -293,18 +293,18 @@ int main(void)
         glm::mat4 vp = projectionMatrix * viewMatrix;
 
         glm::mat4 grassMatrix = glm::mat4(1.0f);
+        grassMatrix = glm::translate(
+            grassMatrix,
+            glm::vec3(camera.getPosition().x, 200, camera.getPosition().z )
+        );
         grassMatrix = glm::rotate(
             grassMatrix,
             glm::radians(-90.0f),
             glm::vec3(1.0f, 0.0f, 0.0f)
         );
-        grassMatrix = glm::translate(
-            grassMatrix,
-            glm::vec3(camera.getPosition().x,camera.getPosition().y-200, camera.getPosition().z )
-        );
         grassMatrix = glm::scale(
             grassMatrix,
-            glm::vec3(1.0f, 1.0f, 1.0f)
+            glm::vec3(5.0f, 1.0f, 5.0f)
         );
         
         grass.render(vp, grassMatrix, lightPosition, lightIntensity);
