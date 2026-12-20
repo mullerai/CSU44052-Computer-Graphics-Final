@@ -47,7 +47,7 @@ void ChunkManager::printChunk(Chunk chunk) {
     std::cout << chunk.x << " " << chunk.z << std::endl;
 }
 
-void ChunkManager::renderChunk(Chunk chunk, glm::mat4 vp) {
+void ChunkManager::renderChunk(Chunk chunk, glm::mat4 vp, glm::mat4 lightVP, bool depthPass) {
     size_t hash = hashChunk(chunk.x, chunk.z, 0);
     std::mt19937 rng(hash);
     std::uniform_int_distribution<int> dist(1, 3);
@@ -69,8 +69,6 @@ void ChunkManager::renderChunk(Chunk chunk, glm::mat4 vp) {
         glm::vec3(1.0f, 0.0f, 0.0f)
     );
 
-    std::cout << expandedPosition.x << " " << expandedPosition.z << std::endl;
-
     // iron age
     if (year == 0) {
         if (type == 1) {
@@ -78,21 +76,21 @@ void ChunkManager::renderChunk(Chunk chunk, glm::mat4 vp) {
                 modelMatrix,
                 glm::vec3(1.0f, 1.0f, 1.0f)
             );
-            dolmen.render(vp, modelMatrix, lightPosition, lightIntensity);
+            dolmen.render(vp, modelMatrix, lightVP, depthPass);
         }
         if (type == 2) {
             modelMatrix = glm::scale(
                 modelMatrix,
                 glm::vec3(8.0f, 8.0f, 8.0f)
             );
-            ringfort.render(vp, modelMatrix, lightPosition, lightIntensity);
+            ringfort.render(vp, modelMatrix, lightVP, depthPass);
         }
         if (type == 3) {
             modelMatrix = glm::scale(
                 modelMatrix,
                 glm::vec3(8.0f, 8.0f, 8.0f)
             );
-            roundhouse.render(vp, modelMatrix, lightPosition, lightIntensity);
+            roundhouse.render(vp, modelMatrix, lightVP, depthPass);
         }
     }
     // medieval

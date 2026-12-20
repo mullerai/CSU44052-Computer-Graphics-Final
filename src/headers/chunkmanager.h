@@ -19,7 +19,7 @@ class ChunkManager {
         Chunk getCameraChunk(glm::vec3 position);
         std::vector<Chunk> getChunksNearCamera(glm::vec3 position);
         
-        void renderChunk(Chunk chunk, glm::mat4 vp);
+        void renderChunk(Chunk chunk, glm::mat4 vp, glm::mat4 lightVP, bool depthPass);
         void printChunk(Chunk chunk);
     private:
         size_t hashChunk(int x, int z, size_t worldSeed);

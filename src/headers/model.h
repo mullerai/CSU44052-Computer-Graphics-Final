@@ -16,6 +16,9 @@
 #define BUFFER_OFFSET(i) ((char*)nullptr + (i))
 #endif
 
+extern glm::vec3 lightIntensity;
+extern glm::vec3 lightPosition;
+
 class Model {
 public:
     struct PrimitiveObject {
@@ -100,7 +103,7 @@ public:
         lightSpaceMatrixID = glGetUniformLocation(programID, "lightSpaceMatrix");
         depthMapID = glGetUniformLocation(programID, "depthMap");
         depthPassID = glGetUniformLocation(programID, "depthPass");
-        baseColorID = glGetUniformLocation(programID, "baseColor");   // NEW
+        baseColorID = glGetUniformLocation(programID, "baseColor");
 
         return true;
     }
@@ -302,6 +305,42 @@ public:
                 drawModelNodes(gltfModel.nodes[childIndex], primitiveIndex);
         }
     }
+
+    void render(glm::mat4 cameraMatrix, glm::mat4 modelMatrix, glm::mat4 lightVP, bool depthPass) {
+		glUseProgram(programID);
+
+		glActiveTexture(GL_TEXTURE0);
+    	glBindTexture(GL_TEXTURE_2D, whiteTexture);
+
+		glUniform1i(depthPassID, depthPass);
+		glUniform1i(depthMapID, 1);
+		glUniformMatrix4fv(lightSpaceMatrixID, 1, GL_FALSE, &lightVP[0][0]);
+		
+		// Set camera
+		glm::mat4 mvp = cameraMatrix * modelMatrix;
+		glUniformMatrix4fv(mvpMatrixID, 1, GL_FALSE, &mvp[0][0]);
+		glUniformMatrix4fv(modelMatrixID, 1, GL_FALSE, &modelMatrix[0][0]);
+		glUniform3fv(lightPositionID, 1, &lightPosition[0]);
+		glUniform3fv(lightIntensityID, 1, &lightIntensity[0]);
+
+
+		// Draw the GLTF model
+		std::size_t primitiveIndex = 0;
+        const int sceneIndex = (gltfModel.defaultScene >= 0)
+            ? gltfModel.defaultScene : 0;
+        if (sceneIndex < static_cast<int>(gltfModel.scenes.size())) {
+            for (int nodeIndex : gltfModel.scenes[sceneIndex].nodes) {
+                if (nodeIndex >= 0 &&
+                    nodeIndex < static_cast<int>(gltfModel.nodes.size())) {
+
+                    drawModelNodes(
+                        gltfModel.nodes[nodeIndex],
+                        primitiveIndex
+                    );
+                }
+            }
+        }
+	}
 
     void render(const glm::mat4& cameraMatrix,
             const glm::mat4& modelMatrix,
