@@ -19,6 +19,7 @@
 #include "headers/pyramid.h"
 #include "headers/skybox.h"
 #include "headers/chunkmanager.h"
+#include "headers/postprocessing.h"
 
 static GLFWwindow *window;
 static int windowWidth = 1024;
@@ -284,6 +285,17 @@ int main(void)
     ChunkManager chunkManager;
 
     loadAssets();
+
+    int fbW, fbH;
+    glfwGetFramebufferSize(window, &fbW, &fbH);
+    Target hdr = makeTarget(fbW, fbH, true);
+
+    GLuint quadVAO;
+    glGenVertexArrays(1, &quadVAO);
+    GLuint blitProgram = LoadShadersFromFile("../src/shader/quad.vert", "../src/shader/blit.frag");
+
+    Bloom bloom;
+    bloom.initialize(fbW, fbH, "../src/shader/quad.vert", "../src/shader/bright.frag", "../src/shader/blur.frag", "../src/shader/composite.frag");
     // Main loop
     while (!glfwWindowShouldClose(window))
     {
@@ -328,6 +340,9 @@ int main(void)
         // Exit
         if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
             glfwSetWindowShouldClose(window, GL_TRUE);
+        
+        if (glfwGetKey(window, GLFW_KEY_B) == GLFW_PRESS)
+            bloom.enabled = !bloom.enabled;
 
         // Update animation
         if (playAnimation)
@@ -377,12 +392,16 @@ int main(void)
 
         // Rendering
 
-        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        /*glBindFramebuffer(GL_FRAMEBUFFER, 0);
 		glViewport(0, 0, windowWidth, windowHeight);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glActiveTexture(GL_TEXTURE1);
         glBindTexture(GL_TEXTURE_2D, depthTexture);
-        glActiveTexture(GL_TEXTURE0);
+        glActiveTexture(GL_TEXTURE0);*/
+
+        glBindFramebuffer(GL_FRAMEBUFFER, hdr.fbo);
+        glViewport(0, 0, hdr.w, hdr.h);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         
         viewMatrix = camera.getViewMatrix();
         
@@ -399,6 +418,8 @@ int main(void)
                 chunkManager.renderChunk(i, vp, lightVP, false);
             }
         }
+
+        bloom.run(hdr.color, fbW, fbH);
 
         // FPS tracking
         frames++;

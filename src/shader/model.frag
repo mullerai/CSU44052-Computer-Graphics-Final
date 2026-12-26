@@ -46,28 +46,9 @@ void main()
 
     float cosineRule = max(0.0, dot(N, L));
 
-    // Inverse-square light falloff
     vec3 irradiance = lightIntensity / (r * r);
+    vec3 lighting = brdf * cosineRule * irradiance * shadow;
 
-    vec3 lighting = brdf * cosineRule * irradiance;
-
-    // Reinhard tone mapping
-    vec3 mappedColour = lighting / (vec3(1.0) + lighting);
-
-    // Gamma correction
-    vec3 finalColour = pow(mappedColour, vec3(gamma)) * shadow;
-
-    //FragColor = vec4(finalColour, 1.0);
-    vec3 tint;
-if (fragPosLightSpace.w <= 0.0)
-    tint = vec3(0.0, 0.0, 1.0);
-else if (any(lessThan(shadowUV, vec2(0.0))) ||
-         any(greaterThan(shadowUV, vec2(1.0))))
-    tint = vec3(1.0, 0.0, 0.0);
-else
-    tint = vec3(0.0, 1.0, 0.0);
-
-FragColor = vec4(mix(finalColour, tint, 0.3), 1.0);
-    FragColor = vec4(finalColour, 1.0);
+    FragColor = vec4(lighting, 1.0);
 
 }
