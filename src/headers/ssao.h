@@ -12,7 +12,7 @@ class SSAO {
     public:
         bool enabled = true;
         int kernelSize = 16;
-        float radius = 40.0f;
+        float radius = 100.0f;
         float bias = 1.0f;
         float power = 1.5f;
         float strength = 0.8f;
@@ -47,7 +47,8 @@ class SSAO {
                 kernel[i] = s * scale;
             }
 
-            std::vector<glm::vec3> noise(16);
+            std::vector<glm::vec3> noise;
+            noise.reserve(16);
             for (unsigned int i = 0; i < 16; i++) {
                 glm::vec3 n(
                     rnd(rng) * 2.0f - 1.0f,
@@ -77,6 +78,14 @@ class SSAO {
             glBindFramebuffer(GL_FRAMEBUFFER, raw.fbo);
             glViewport(0, 0, raw.w, raw.h);
             glUseProgram(ssaoProgram);
+
+            static bool printed = false;
+            if (!printed) {
+                printed = true;
+                for (const char* name : {"depthTex", "noiseTex", "samples", "kernelSize", "projection",
+                                        "invProjection", "noiseScale", "radius", "bias", "power"})
+                    std::cout << name << ": " << glGetUniformLocation(ssaoProgram, name) << "\n";
+            }
 
             glActiveTexture(GL_TEXTURE0);
             glBindTexture(GL_TEXTURE_2D, depthTex);

@@ -67,7 +67,7 @@ class Bloom {
             ping[1] = makeTarget(width / 2, height / 2, false);
             glGenVertexArrays(1, &vao);
         }
-        void run(GLuint sceneColor, int screenW, int screenH) {
+        void run(GLuint sceneColor, GLuint aoTexture, float aoStrength, int screenW, int screenH) {
             glDisable(GL_DEPTH_TEST);
             glBindVertexArray(vao);
             int result = 0;
@@ -105,9 +105,13 @@ class Bloom {
             glBindTexture(GL_TEXTURE_2D, sceneColor);
             glActiveTexture(GL_TEXTURE2);
             glBindTexture(GL_TEXTURE_2D, ping[result].color);
+            glActiveTexture(GL_TEXTURE3);
+            glBindTexture(GL_TEXTURE_2D, aoTexture ? aoTexture : sceneColor);
 
             glUniform1i(glGetUniformLocation(compositeProgram, "scene"), 0);
             glUniform1i(glGetUniformLocation(compositeProgram, "bloom"), 2);
+            glUniform1i(glGetUniformLocation(compositeProgram, "ao"), 3);
+            glUniform1f(glGetUniformLocation(compositeProgram, "aoStrength"), aoTexture ? aoStrength : 0.0f);
             glUniform1f(glGetUniformLocation(compositeProgram, "bloomStrength"), enabled ? strength : 0.0f);
             glUniform1f(glGetUniformLocation(compositeProgram, "exposure"), exposure);
             glUniform1i(glGetUniformLocation(compositeProgram, "toneMap"), toneMapping ? 1 : 0);
