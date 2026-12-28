@@ -35,7 +35,7 @@ static float zFar = 10000.0f;
 
 static float depthFoV = 90.f;
 static float depthNear = 100.f;
-static float depthFar = 3000.f; 
+static float depthFar = 10000.f; 
 
 // Lighting
 glm::vec3 lightIntensity(5e6f, 5e6f, 5e6f);
@@ -56,7 +56,7 @@ const std::string eras[ERA_COUNT] = {
 };
 
 int calculateYear(glm::vec3 position) {
-    int calculatedYear =  (int) (position.z / 1600);
+    int calculatedYear =  (int) (position.z / 3000);
     if (calculatedYear < 0) return 0;
     if (calculatedYear >= ERA_COUNT) return ERA_COUNT-1;
     return calculatedYear;
@@ -359,8 +359,9 @@ int main(void)
             bot.update(time);
         }
 
-        //lightPosition = glm::vec3(camera.getPosition().x - 275, 1000, camera.getPosition().z + 800);
-
+        lightPosition = glm::vec3(camera.getPosition().x - 275, 1000, camera.getPosition().z + 800);
+        
+        // lightPosition = glm::vec3(lightPosition.x, lightPosition.y, camera.getPosition().z);
         glm::mat4 lightView = glm::lookAt(lightPosition, lightPosition + glm::vec3(0.0f, -1.0f, 0.0f), lightUp);
 		glm::mat4 lightProjection = glm::perspective(glm::radians(depthFoV), 1.0f, depthNear, depthFar);
 

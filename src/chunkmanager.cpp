@@ -110,6 +110,21 @@ void ChunkManager::renderChunk(Chunk chunk, glm::mat4 vp, glm::mat4 lightVP, boo
             church.render(vp, modelMatrix, lightPosition, lightIntensity);
         }
         if (type == 3) {
+            modelMatrix = glm::rotate(
+                modelMatrix,
+                glm::radians(90.0f),
+                glm::vec3(1.0f, 0.0f, 0.0f)
+            );
+            modelMatrix = glm::translate(
+                modelMatrix,
+                glm::vec3(0, 100, 0)
+            );
+
+            modelMatrix = glm::rotate(
+                modelMatrix,
+                glm::radians(-90.0f),
+                glm::vec3(1.0f, 0.0f, 0.0f)
+            );
             modelMatrix = glm::scale(
                 modelMatrix,
                 glm::vec3(1.0f, 1.0f, 1.0f)
@@ -124,21 +139,26 @@ void ChunkManager::renderChunk(Chunk chunk, glm::mat4 vp, glm::mat4 lightVP, boo
                 modelMatrix,
                 glm::vec3(10.0f, 10.0f, 10.0f)
             );
-            roundhouse.render(vp, modelMatrix, lightPosition, lightIntensity);
+            apartment.render(vp, modelMatrix, lightPosition, lightIntensity);
         }
         if (type == 2) {
+            modelMatrix = glm::rotate(
+                modelMatrix,
+                glm::radians(90.0f),
+                glm::vec3(1.0f, 0.0f, 0.0f)
+            );
             modelMatrix = glm::scale(
                 modelMatrix,
-                glm::vec3(10.0f, 10.0f, 10.0f)
+                glm::vec3(0.05f, 0.05f, 0.05f)
             );
-            roundhouse.render(vp, modelMatrix, lightPosition, lightIntensity);
+            house.render(vp, modelMatrix, lightPosition, lightIntensity);
         }
         if (type == 3) {
             modelMatrix = glm::scale(
                 modelMatrix,
-                glm::vec3(10.0f, 10.0f, 10.0f)
+                glm::vec3(0.05f, 0.05f, 0.05f)
             );
-            roundhouse.render(vp, modelMatrix, lightPosition, lightIntensity);
+            church.render(vp, modelMatrix, lightPosition, lightIntensity);
         }
     }
 

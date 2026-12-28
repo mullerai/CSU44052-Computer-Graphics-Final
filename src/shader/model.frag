@@ -16,6 +16,7 @@ uniform bool depthPass;
 
 void main()
 {
+
     if (depthPass) {
         return;
     }
@@ -24,6 +25,7 @@ void main()
 
     vec3 projectedCoordinates = fragPosLightSpace.xyz / fragPosLightSpace.w;
 	projectedCoordinates = projectedCoordinates * 0.5 + 0.5;
+    
 	
 	vec2 shadowUV = projectedCoordinates.xy;
 	float depth = projectedCoordinates.z;
