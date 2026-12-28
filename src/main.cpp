@@ -45,6 +45,8 @@ glm::vec3 lightPosition(-275.0f, 1000.0f, 800.0f);
 static bool playAnimation = true;
 static float playbackSpeed = 2.0f;
 
+glm::vec3 horsePosition(0.f, 0.f, -10.f);
+
 int year = 0;
 
 const int ERA_COUNT = 3;
@@ -249,19 +251,6 @@ int main(void)
         "../src/shader/model.frag"
     );
 
-    glm::mat4 modelMatrix = glm::mat4(1.0f);
-
-    modelMatrix = glm::rotate(
-        modelMatrix,
-        glm::radians(-90.0f),
-        glm::vec3(1.0f, 0.0f, 0.0f)
-    );
-
-    modelMatrix = glm::translate(
-        modelMatrix,
-        glm::vec3(0.0f, 0.0f, -10.0f)
-    );
-
     glm::mat4 ringfortMatrix = glm::mat4(1.0f);
 
     ringfortMatrix = glm::rotate(
@@ -414,7 +403,26 @@ int main(void)
         
         viewMatrix = camera.getViewMatrix();
         
+        glm::mat4 modelMatrix = glm::mat4(1.0f);
+
+
+        modelMatrix = glm::translate(
+            modelMatrix,
+            horsePosition
+        );
+        /*modelMatrix = glm::rotate(
+            modelMatrix,
+            glm::radians(180.f),
+            glm::vec3(0.f, 1.f, 0.f)
+        );*/
+        modelMatrix = glm::scale(
+            modelMatrix,
+            glm::vec3(20.f, 20.f, 20.f)
+        );
+
+        horsePosition.z += 1;
         grass.render(vp, grassMatrix, lightVP, false);
+        bot.render(vp, modelMatrix);
 
         year = calculateYear(camera.getPosition());
 
