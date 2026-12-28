@@ -20,6 +20,7 @@
 #include "headers/skybox.h"
 #include "headers/chunkmanager.h"
 #include "headers/postprocessing.h"
+#include "headers/ssao.h"
 
 static GLFWwindow *window;
 static int windowWidth = 1024;
@@ -296,6 +297,10 @@ int main(void)
 
     Bloom bloom;
     bloom.initialize(fbW, fbH, "../src/shader/quad.vert", "../src/shader/bright.frag", "../src/shader/blur.frag", "../src/shader/composite.frag");
+    
+    SSAO ssao;
+    ssao.initialize(fbW, fbH, "../src/shader/quad.vert", "../src/shader/ssao.frag", "../src/shader/ssao_blur.frag");
+
     // Main loop
     while (!glfwWindowShouldClose(window))
     {
@@ -343,6 +348,9 @@ int main(void)
         
         if (glfwGetKey(window, GLFW_KEY_B) == GLFW_PRESS)
             bloom.enabled = !bloom.enabled;
+
+        if (glfwGetKey(window, GLFW_KEY_O) == GLFW_PRESS)
+            ssao.enabled = !ssao.enabled;
 
         // Update animation
         if (playAnimation)
@@ -419,7 +427,8 @@ int main(void)
             }
         }
 
-        bloom.run(hdr.color, fbW, fbH);
+        ssao.run(hdr.depth, projectionMatrix);
+        bloom.run(hdr.color, ssao.result(), ssao.enabled ? ssao.strength : 0.0f, fbW, fbH);
 
         // FPS tracking
         frames++;
